@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HoloSync · 观察预试</title>
+<style>
+body{background:#edf2f4;color:#183342;font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;margin:0}
+main{margin:6vh auto;max-width:720px;background:white;border-radius:18px;padding:30px}
+h1{font-size:26px;margin:.3em 0}small{color:#117064;letter-spacing:.8px}progress{width:100%;accent-color:#00796d}
+button{font:inherit;font-weight:600;background:#e3ecef;color:#17384b;border:0;border-radius:8px;padding:.65em 1em;cursor:pointer;margin:5px}
+#release{background:#00776b;color:white}button:disabled{opacity:.42;cursor:default}#warning{color:#984423}aside{background:#eff5f6;padding:12px 16px;border-radius:10px}p{margin:12px 0}h2{font-size:20px}
+</style>
+<main><small>INTUITIVE IMMERSION　/　V4　·　独立观察</small>
+<h1 id="title">正在连接本机实验服务</h1>
+<p id="who"></p><progress value="0" max="21"></progress>
+<h2 id="phase"></h2><div><button id="release" disabled>放行练习</button><button id="hold" disabled>暂停发新题</button><button id="export" disabled>导出记录</button></div>
+<p id="message"></p><p id="warning"></p><aside>仅在受试者准备好后放行。先完成 3 道练习，再逐组放行 6 道题。暂停发新题不会中断已下发或正在缓存的题目。每组末题可填写两项主观评价。关闭服务前等待进度更新。</aside>
+<p>右扳机开始或报告变化。X / A 分别选择 H1 / H2，Y 等待，B 不确定。左扳机只在回看后的首答阶段申请改道。这里的按键仅用于选择预演和作答。</p>
+<p id="failed"></p></main>
+<script>
+const $=s=>document.getElementById(s),key=location.hash.slice(1)
+let ws,rev=null,interval
+function send(action){if(ws.readyState===1)ws.send(JSON.stringify({key,revision:rev,action}))}
+for(const k of ['release','hold','export'])$(k).onclick=()=>{send(k);$('message').textContent=k==='export'?'已请求导出，请检查数据目录。':''}
+function connect(){
+ ws=new WebSocket('ws://127.0.0.1:'+location.port)
+ ws.onopen=()=>{send('status');interval=setInterval(()=>send('status'),800)}
+ ws.onmessage=e=>{
+ const s=JSON.parse(e.data)
+ if(!s.ok){$('message').textContent=s.error;return}
+ rev=s.revision
+ const n=s.completed
+ const solo=s.source==='selftest'
+ $('title').textContent=s.slot+'　'+(s.banner?'统一提示':'无提示')+'　·　顺序 '+s.order+'　·　'+(solo?'个人体验':s.source==='pilot'?'预试':'软件验证')
+ $('release').hidden=$('hold').hidden=solo
+ if(solo)document.querySelector('aside').textContent='各组自动放行，每题缓存后按右扳机开始。可在按键前休息。个人体验的记录与参与者预试分开保存。'
+ $('who').textContent=(s.connected?'观察端在线':'等待观察端')+'　'+s.build
+ document.querySelector('progress').value=n
+ $('phase').textContent=n+' / 21　'+(n===21?'已完成':s.phase==='alternate'?'改道预演':s.phase==='active'?'作答中':s.released>n?'已放行至第 '+s.released+' 题':solo?'连接后自动放行':'等待放行')
+ $('release').disabled=!s.connected||s.released>n||n===21
+ $('release').textContent=n<3?'放行练习':n===21?'已完成':'放行第 '+(Math.floor((n-3)/6)+1)+' 组'
+ $('hold').disabled=s.released<=n
+ $('export').disabled=false
+ $('warning').textContent=s.warning
+ $('failed').textContent=s.invalid.length?'技术异常（保留记录）　'+s.invalid.map(x=>x.idx+' '+x.issue).join('，'):'暂无技术异常'
+ }
+ ws.onclose=()=>{clearInterval(interval);$('title').textContent='控制台已断开，请使用终端显示的最新完整链接。'; for(const b of document.querySelectorAll('button'))b.disabled=true}
+}
+connect()
+</script></html>

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "station_id": "example",
+  "calibration_id": "synthetic-test-only",
+  "frame": "ots_world",
+  "position_units": "m",
+  "layers_bottom_to_top": [
+    "red",
+    "green",
+    "blue"
+  ],
+  "table_normal_xyz": [
+    0,
+    1,
+    0
+  ],
+  "cube_side_m": 0.0295,
+  "observation_tolerance_m": {
+    "planar": 0.009,
+    "height": 0.006
+  },
+  "sites": [
+    {
+      "id": "S1",
+      "surface_center_xyz": [
+        -0.18,
+        0,
+        0
+      ],
+      "tag_id": 1
+    },
+    {
+      "id": "S2",
+      "surface_center_xyz": [
+        0,
+        0,
+        0
+      ],
+      "tag_id": 2
+    },
+    {
+      "id": "S3",
+      "surface_center_xyz": [
+        0.18,
+        0,
+        0
+      ],
+      "tag_id": 3
+    },
+    {
+      "id": "S4",
+      "surface_center_xyz": [
+        0.18,
+        0,
+        0.18
+      ],
+      "tag_id": 4
+    }
+  ],
+  "world_reference_id": "synthetic-world"
+}

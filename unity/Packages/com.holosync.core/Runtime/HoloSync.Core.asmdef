@@ -1,0 +1,6 @@
+{
+  "name": "HoloSync.Core",
+  "rootNamespace": "HoloSync",
+  "references": [],
+  "autoReferenced": true
+}

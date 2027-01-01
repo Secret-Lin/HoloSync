@@ -1,0 +1,8 @@
+<linker>
+  <!-- QCAM pairs a passthrough exposure with measured depth using its monotonic timestamp. -->
+  <assembly fullname="meta.xr.mrutilitykit">
+    <type fullname="Meta.XR.PassthroughCameraAccess">
+      <field name="_timestampNsMonotonic" />
+    </type>
+  </assembly>
+</linker>

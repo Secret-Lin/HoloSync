@@ -1,0 +1,7 @@
+{
+  "name": "HoloSync.Core.Editor",
+  "rootNamespace": "HoloSync.Editor",
+  "references": ["HoloSync.Core"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HoloSync · 实验控制台</title>
+<style>
+:root{font:16px/1.6 'Segoe UI','Microsoft Yahei',sans-serif;color:#122d39;background:#edf2f3}
+*{box-sizing:border-box}body{margin:0}header{background:#0c2a38;color:white}
+header>div,main{max-width:1030px;margin:auto;padding:18px 30px}
+header>div,.row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header b{letter-spacing:.08em}header small{color:#abe3df}h1{margin:0 0 6px;font-size:28px;letter-spacing:.015em}
+section{margin:15px 0;padding:22px 26px;background:white;border:1px solid #dbe4e8;border-radius:12px}
+p{margin:8px 0 14px;color:#435862}h2{font-size:18px;margin:0 0 8px}small{color:#4e676e}
+#mode{background:#e2ede8;color:#0a534e;font-weight:bold;padding:5px 12px;border-radius:6px}
+#phase{color:#126865;font-size:33px;font-weight:600}.big{font-size:23px;font-weight:600}
+#phases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0}
+#phases div{background:#f0f3f5;padding:13px;border-radius:6px;font-size:14px;border-bottom:4px solid #d6e0e4}
+#phases .on{background:#e1f5f3;border-color:#10817a;color:#0c4846}
+#phases .past{background:#e9eff6;border-color:#7696ad}
+button,input{font:inherit;border-radius:6px;border:1px solid #bdd0d8;background:white;color:#183848;padding:8px 14px}
+button{cursor:pointer;font-weight:600}button.primary{background:#08716e;color:white;border-color:#08716e}
+button:disabled{opacity:.45;cursor:not-allowed}button.danger{color:#9b4025}button:hover:enabled{box-shadow:0 0 0 3px #569db533}
+fieldset{border:0;margin:0;padding:0 0 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+legend{font-weight:600;padding:0 0 6px;color:#146b67}label{font-size:14px}input{display:block;width:100%}
+#alert,#err{font-size:15px;color:#a7321d;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:700px){fieldset,#phases{grid-template-columns:1fr 1fr}main,section{padding:14px}}
+</style>
+<header><div><b>HoloSync　/　Intuitive Immersion</b><small>实验员端　·　独立观察实验</small></div></header>
+<main>
+<div class="row"><h1 id="title">连接中</h1><span id="mode">仅记录选择</span></div>
+<div id="alert" role="alert"></div>
+<section>
+<div class="row"><div><small id="client">等待头显</small><div id="phase">等待连接</div></div><div><small>正式题完成　/　技术无效</small><div id="progress" class="big">—</div></div></div>
+<div id="phases"></div><p id="hint"></p>
+<div class="row"><button class="primary" id="start">开始</button><button id="pause">下题前暂停</button><button id="export">导出记录</button></div>
+</section>
+<section id="ratings" hidden><h2 id="heading">区组问卷</h2>
+<p>转录已授权量表的计分结果。QUESI 心理与学习两栏高分分别表示判断更轻松、学习负担更低。TLX 表现轴须统一为高分负担大。请保留原始问卷。</p>
+<form id="form"><div id="fields"></div><label>可选 · QUESI 原始 14 题（按问卷顺序，1–5 分，用空格分隔）<input name="quesi_items" maxlength="80" autocomplete="off"></label>
+<label>备注（请勿输入身份信息）<input name="notes" maxlength="270"></label><p id="err"></p>
+<button class="primary" type="submit">锁定本组评分</button></form></section>
+<section><h2>统一提示</h2><p>请判断机械臂沿这条路线运动时，任一张开的手指是否会进入标记的球形空间。指尖亮点只帮助辨认手指。<span id="cue">请在提示出现后作答。</span>请选择左区、右区、都不经过，或不确定。请保持在观察位置，不要触碰台面。</p>
+<div class="row"><small>本页不显示正确答案。暂停在当前已发题目结束后生效。<br>断网时勿切换参与者，重连后核对进度。</small><button class="danger" id="withdraw">提前终止</button></div></section>
+</main>
+<script>
+const scales=/*SCALES*/, el=id=>document.getElementById(id), key=location.hash.slice(1);
+const layout=[
+ ['MREQ　1–7',['mreq23','mreq11','mreq15'],['23　共同空间','11　同处感','15　归属实景']],
+ ['QUESI　1–5',['quesi_workload','quesi_goal','quesi_learning','quesi_familiarity','quesi_error'],['心理负担','目标达成','学习','熟悉度','感知错误']],
+ ['TLX　0–100',['tlx_mental','tlx_physical','tlx_temporal','tlx_performance','tlx_effort','tlx_frustration'],['心理','体力','时间','表现','努力','挫折']],
+ ['其他　0–10',['discomfort'],['不适程度']]];
+for (const [name,keys,labels] of layout){
+ const set=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=name;set.append(legend);
+ keys.forEach((k,i)=>{const item=document.createElement('label'),field=document.createElement('input');
+ item.textContent=labels[i];Object.assign(field,{name:k,type:'number',min:scales[k][0],max:scales[k][1],step:k.startsWith('mreq')?1:'any',required:true});
+ item.append(field);set.append(item)});el('fields').append(set)
+}
+let socket,state,waiting=false,timer,activeForm;
+function send(action,values){
+ if(!socket||socket.readyState!==1||waiting)return;
+ waiting=true;socket.send(JSON.stringify({key,action,values,revision:state?.revision}))
+}
+function show(s){
+ if(!s.ok){el('err').textContent=el('alert').textContent=s.error;return}
+ state=s;const {period:p,stage:g,paused}=s,done=['complete','withdrawn'].includes(g);
+ el('title').textContent='受试编号　'+s.slot;
+ el('mode').textContent={rehearsal:'联调记录 · 非正式',simulated:'合成验证',study:'正式记录'}[s.mode];
+ el('alert').textContent=s.warning||'';
+ el('client').textContent=s.client?'已连接　'+s.client.build+'　/　配准 '+s.client.calibration_id:'未连接头显';
+ el('phase').textContent=paused?'已请求暂停':({ready:'等待实验员',running:(p?'区组 '+p:'练习')+'　·　第 '+s.trial+' 题',ratings:'休息与问卷',complete:'已完成',withdrawn:'已提前终止'}[g]);
+ el('progress').textContent=s.completed+' / '+s.planned+'　·　'+s.invalid;
+ el('cue').hidden=s.version!==3;
+ el('phases').replaceChildren();['练习',...s.periods.map((x,i)=>'区组 '+(i+1)+'　'+x)].forEach((t,i)=>{
+ let b=document.createElement('div');b.textContent=t;b.className=i<p||g==='complete'?'past':i===p?'on':'';el('phases').append(b)});
+ el('hint').textContent=paused?'当前已发题目仍可作答。请让参与者休息。':({ready:p?'确认参与者已休息、重新检查配准和追踪，再放行下一组。':'核对编号、佩戴和配准。先完成 4 道练习。',running:'已放行。每题首答锁定，请勿提示答案。',ratings:'摘下头显，休息后记录本组评分。',complete:'全部区组已锁定。导出后在独立目录离线评分。',withdrawn:'保留已记录的数据，按研究规则处理退出。'}[g]);
+ el('start').hidden=g!=='ready';el('start').disabled=paused||!s.client;el('start').textContent=p?'放行区组 '+p:'放行练习';
+ if(s.version===3&&g==='ready'&&p===1&&s.practice_valid!==4){
+   el('start').disabled=true;el('hint').textContent='练习数据不完整，请记录原因并结束本次会话。不得按正确率筛选参与者。'
+ }
+ el('pause').hidden=el('withdraw').hidden=done;el('pause').textContent=paused?'继续':'下题前暂停';
+ el('ratings').hidden=g!=='ratings'||paused;
+ if(g==='ratings' && activeForm!==s.slot+p){activeForm=s.slot+p;el('form').reset();el('err').textContent='';el('heading').textContent='区组 '+p+'　·　评分登记'}
+}
+el('form').onsubmit=e=>{e.preventDefault();let values=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(scales))values[k]=Number(values[k]);
+ if(values.quesi_items.trim()){
+   const raw=values.quesi_items.trim().split(/[\s,，]+/);
+   if(raw.length!==14||raw.some(x=>!/^[1-5]$/.test(x))){el('err').textContent='请完整录入 14 个分数，或者留空。';return}
+   values.quesi_items=raw.map(Number)
+ }else delete values.quesi_items;
+ if(confirm('锁定本区组的评分？'))send('ratings',values)};
+el('start').onclick=()=>{
+ if(state.version!==3)return send('start');
+ const first=state.period===1;
+ if(!confirm('已核对佩戴、参考图、追踪和空间配准？'+(first?' 已确认参与者理解球形区域和按键含义？':'')))return;
+ send('start',{display_checked:true,understood:first})
+};el('pause').onclick=()=>send(state.paused?'continue':'pause');
+el('withdraw').onclick=()=>{if(confirm('结束本次会话并保留退出记录？'))send('withdraw')};el('export').onclick=()=>send('export');
+function connect(){
+ if(!key){el('alert').textContent='请使用本次终端显示的完整链接。';return}
+ socket=new WebSocket('ws://'+location.host);
+ socket.onopen=()=>{send('status');timer=setInterval(()=>send('status'),1000)};
+ socket.onmessage=e=>{waiting=false;show(JSON.parse(e.data))};
+ socket.onclose=()=>{waiting=false;clearInterval(timer);el('alert').textContent='控制台已断开，请核对本次终端的本地链接。';setTimeout(connect,3000)}
+}
+connect()
+</script></html>

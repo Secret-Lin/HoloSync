@@ -1,0 +1,22 @@
+{
+  "frame_id": "workcell_z_up",
+  "cube_size": 0.04,
+  "fusion_window_s": 0.15,
+  "quality_threshold": 0.55,
+  "fusion_radius_m": 0.018,
+  "association_radius_m": 0.12,
+  "lost_timeout_s": 0.75,
+  "success_hold_s": 0.4,
+  "operation_timeout_s": 60.0,
+  "manual_fail_threshold": 0.7,
+  "camera_transforms": {
+    "camera-1": {"frame_id": "camera-1", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0]},
+    "camera-2": {"frame_id": "camera-2", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0]},
+    "camera-3": {"frame_id": "camera-3", "position": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0]}
+  },
+  "targets": {
+    "red": {"center": [0.40, 0.00], "surface_z_m": 0.75, "xy_tolerance_m": 0.03, "z_tolerance_m": 0.01},
+    "green": {"center": [0.50, 0.00], "surface_z_m": 0.75, "xy_tolerance_m": 0.03, "z_tolerance_m": 0.01},
+    "blue": {"center": [0.60, 0.00], "surface_z_m": 0.75, "xy_tolerance_m": 0.03, "z_tolerance_m": 0.01}
+  }
+}

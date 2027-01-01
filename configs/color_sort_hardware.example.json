@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "frame_id": "workcell_z_up",
+  "world_reference": {"mode": "ots", "frame_id": "ots_world", "workcell_registration_report": null},
+  "geometry_measured": false,
+  "cube_size_m": null,
+  "robot_mode": "observer_only",
+  "observer_device_ids": ["robot-shadow"],
+  "targets": {
+    "red": {"center": [null, null], "surface_z_m": null, "xy_tolerance_m": 0.02, "z_tolerance_m": 0.008},
+    "green": {"center": [null, null], "surface_z_m": null, "xy_tolerance_m": 0.02, "z_tolerance_m": 0.008},
+    "blue": {"center": [null, null], "surface_z_m": null, "xy_tolerance_m": 0.02, "z_tolerance_m": 0.008}
+  },
+  "fusion": {
+    "quality_threshold": 0.55,
+    "fusion_radius_m": 0.018,
+    "association_radius_m": 0.12,
+    "lost_timeout_s": 0.75,
+    "scene_max_age_s": 0.75,
+    "success_hold_s": 0.4,
+    "position_filter_captures": 5,
+    "operation_timeout_s": 60.0,
+    "manual_fail_threshold": 0.7
+  },
+  "acquisition": {
+    "process_hz": 5.0,
+    "max_camera_skew_s": 0.035,
+    "max_rgb_depth_skew_s": 0.035,
+    "max_frame_age_s": 0.5,
+    "max_clock_offset_change_s": 0.02,
+    "warmup_s": 3.0,
+    "save_rgbd": false
+  },
+  "cameras": [
+    {"sensor_id": "realsense-1", "serial": null, "driver": "realsense", "camera_frame": "realsense_depth_optical", "depth_profile": [1280, 720, 30], "color_profile": [1280, 720, 30], "T_workcell_camera": null, "calibration": {"validated": false, "quality_status": "not_measured", "report_path": null}},
+    {"sensor_id": "realsense-2", "serial": null, "driver": "realsense", "camera_frame": "realsense_depth_optical", "depth_profile": [1280, 720, 30], "color_profile": [1280, 720, 30], "T_workcell_camera": null, "calibration": {"validated": false, "quality_status": "not_measured", "report_path": null}},
+    {"sensor_id": "realsense-3", "serial": null, "driver": "realsense", "camera_frame": "realsense_depth_optical", "depth_profile": [1280, 720, 30], "color_profile": [1280, 720, 30], "T_workcell_camera": null, "calibration": {"validated": false, "quality_status": "not_measured", "report_path": null}},
+    {"sensor_id": "realsense-4", "serial": null, "driver": "realsense", "camera_frame": "realsense_depth_optical", "depth_profile": [1280, 720, 30], "color_profile": [1280, 720, 30], "T_workcell_camera": null, "calibration": {"validated": false, "quality_status": "not_measured", "report_path": null}}
+  ]
+}

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "holosync"
+version = "0.1.0"
+description = "Shared mixed-reality collaboration, adaptive task execution and predictive robot previews"
+requires-python = ">=3.11"
+dependencies = ["websockets>=14,<16"]
+
+[project.optional-dependencies]
+stack9 = ["numpy", "scipy", "Pillow", "matplotlib>=3.8,<4", "mujoco==3.17.0", "opencv-contrib-python-headless==5.0.0.93", "pyrealsense2==2.59.2.11152"]
+experiments = ["numpy", "scipy", "Pillow", "matplotlib>=3.8,<4"]
+test = ["numpy", "scipy", "Pillow", "matplotlib>=3.8,<4", "opencv-contrib-python-headless==5.0.0.93", "mujoco==3.17.0"]
+diagnostics = ["numpy", "scipy"]
+calibration = ["numpy", "scipy"]
+grasp-validation = ["numpy", "scipy", "matplotlib>=3.8,<4"]
+hardware-rgbd = ["numpy", "scipy", "Pillow", "opencv-contrib-python-headless==5.0.0.93", "pyrealsense2==2.59.2.11152"]
+hl2-rgbd = ["numpy", "scipy", "opencv-contrib-python-headless==5.0.0.93", "av>=14,<17", "requests>=2.32,<3"]
+
+[tool.setuptools.packages.find]
+include = ["holosync*"]
+
+[tool.setuptools.package-data]
+holosync = ["*.html"]

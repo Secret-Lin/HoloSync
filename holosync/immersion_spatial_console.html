@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<title>空间预演 · 主试台</title>
+<style>
+body {max-width:42em;margin:7vh auto;padding:1.2em;background:#f5f6fa;color:#102944;font:17px/1.6 system-ui}
+main {background:white;padding:2em;border:1px solid #d0dce4;border-radius:20px}
+h1{margin:0;font-size:1.65em}#info{color:#266473}progress{width:100%;height:1.3em;accent-color:#04615f}
+button{font:inherit;padding:.6em 1.1em;border:0;border-radius:8px;margin:4px;background:#e0edf0;color:inherit}
+button:enabled{cursor:pointer}#release{background:#00655d;color:white}button:disabled{opacity:.4}#withdraw,#warning{color:#93253c}
+</style><main><h1>空间预演 · 主试台</h1><p id="info">正在连接</p>
+<progress max="52" value="0"></progress><h2 id="stage">等待 PC 服务</h2><p id="next"></p>
+<button disabled id="release">放行本组</button><button disabled id="pause">本题结束后暂停</button><button disabled id="withdraw">终止本次参与</button>
+<p id="warning"></p></main>
+<p><span id="intro"></span>正式题不提示正误。组间休息后再放行。若有不适，立即摘下头显。</p>
+<script>
+const key=location.hash.slice(1), get=id=>document.getElementById(id)
+const ws=new WebSocket('ws://'+location.host)
+let count=0
+function send(action){if(ws.readyState===1)ws.send(JSON.stringify({key,action,count}))}
+for (const el of document.querySelectorAll('button')) el.onclick=()=>{
+  if(el.id!=='withdraw'||confirm('终止该编号的实验并从分析中排除？不可恢复。'))send(el.id)}
+ws.onopen=()=>{send('status');setInterval(()=>send('status'),600)}
+ws.onclose=()=>{get('info').textContent='已断开，请使用 PC 当前的主试链接重新连接';document.querySelectorAll('button').forEach(b=>b.disabled=true)}
+ws.onmessage=e=>{
+ const s=JSON.parse(e.data)
+ if(!s.ok)return
+ count=s.count
+ const immediate=s.total===40, blockSize=immediate?18:12
+ document.querySelector('progress').max=s.total
+ document.querySelector('h1').textContent=(immediate?'即时判断':'空间预演')+' · 主试台'
+ get('intro').textContent=immediate?'练习 4 题，正式 2 组，每组 18 题。预演期间按键，仅记录首次有效选择。':'练习 4 题，正式 4 组，每组 12 题。'
+ const closed=s.withdrawn||count===s.total, held=s.paused||s.block>s.approved
+ get('info').textContent=s.slot+' · '+s.source+' · Quest '+(s.connected?'在线':'离线')+' · 已记录 '+count+'/'+s.total+' · 技术标记 '+s.invalid
+ document.querySelector('progress').value=count
+ get('stage').textContent=s.withdrawn?'已终止':closed?'已完成':(s.block?'正式第 '+s.block+' 组':'练习')+' · 第 '+(s.block?(count-4)%blockSize+1:count+1)+' 题'
+ get('next').textContent=closed?'退出应用，移除本次配对配置。':!s.connected?'等待头显连接。':s.started?'已授权展示，等待答题和记录。':held?'待放行，请确认参与者已准备好。':'已放行，由参与者按右扳机开始。'
+ get('release').disabled=closed||!held||!s.connected
+ get('pause').disabled=closed||held
+ get('withdraw').disabled=closed
+ get('warning').textContent=s.warning
+}
+</script></html>

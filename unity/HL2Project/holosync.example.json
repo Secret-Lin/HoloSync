@@ -1,0 +1,12 @@
+{
+  "serverUri": "ws://pc.example.invalid:8765",
+  "poseCollectorHost": "pc.example.invalid",
+  "poseCollectorPort": 42123,
+  "deviceId": "",
+  "enablePoseTelemetry": true,
+  "connectOnStart": true,
+  "enableSensors": false,
+  "enableResearchMode": false,
+  "enablePV": false,
+  "enableSpatialInput": false
+}

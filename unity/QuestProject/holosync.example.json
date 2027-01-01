@@ -1,0 +1,5 @@
+{
+  "serverUri": "ws://pc.example.invalid:8765",
+  "poseCollectorHost": "pc.example.invalid",
+  "poseCollectorPort": 42123
+}

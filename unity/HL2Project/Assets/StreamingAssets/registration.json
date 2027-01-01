@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "units": "m",
+  "frame_id": "ots_world",
+  "device_id": "hl2",
+  "local_world_id": "demo-world",
+  "source": "synthetic",
+  "expires_unix_seconds": 0,
+  "global_from_local": {"position": [0, 0, 0], "rotation": [0, 0, 0, 1]}
+}

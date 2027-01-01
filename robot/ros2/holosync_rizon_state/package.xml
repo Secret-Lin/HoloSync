@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>holosync_rizon_state</name>
+  <version>0.1.0</version>
+  <description>Read-only Rizon telemetry for HoloSync using the archived Flexiv RDK 0.8.</description>
+  <maintainer email="maintainer@holosync.invalid">HoloSync</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,67 @@
+#pragma kernel CSMain
+
+// Compatible with Quest/OpenXR Texture2DArray environment depth.
+// Uses the same SampleLevel path that was already verified to work on-device.
+// Output modes:
+//   0 = raw environment-depth value in [0,1], encoded as uint16 UNORM.
+//       Recommended for SDK reprojection on the PC.
+//   1 = legacy metric millimetres. Input semantics are controlled by _InputMode.
+
+Texture2DArray<float> _DepthTex;
+SamplerState sampler_linear_clamp;
+
+RWStructuredBuffer<uint> _OutDepthU16;
+
+int _DstWidth;
+int _DstHeight;
+int _EyeIndex;
+
+int _OutputMode;
+// 0 = raw UNORM16
+// 1 = legacy metric millimetres
+
+int _InputMode;
+// Legacy metric mode only:
+// 0 = sampled value is already metres
+// 1 = sampled value is normalized 0..1 and linearly mapped to _MinDepthM.._MaxDepthM
+
+float _MinDepthM;
+float _MaxDepthM;
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= _DstWidth || id.y >= _DstHeight)
+        return;
+
+    float2 uv = (float2(id.x, id.y) + 0.5) /
+                float2(_DstWidth, _DstHeight);
+
+    // Keep SampleLevel for maximum compatibility with the external OpenXR texture.
+    float raw = _DepthTex.SampleLevel(
+        sampler_linear_clamp,
+        float3(uv, _EyeIndex),
+        0
+    ).r;
+
+    uint encoded = 0;
+
+    if (_OutputMode == 0)
+    {
+        // Preserve the raw depth-buffer value. No metric assumption is made here.
+        encoded = (uint)round(saturate(raw) * 65535.0);
+    }
+    else
+    {
+        float depthM = raw;
+
+        if (_InputMode == 1)
+            depthM = lerp(_MinDepthM, _MaxDepthM, saturate(raw));
+
+        if (depthM > 0.05 && depthM < 65.0)
+            encoded = (uint)round(depthM * 1000.0);
+    }
+
+    uint index = id.y * _DstWidth + id.x;
+    _OutDepthU16[index] = encoded;
+}

@@ -1,0 +1,3 @@
+[submodule "external/data_fusion"]
+	path = external/data_fusion
+	url = https://github.com/Secret-Lin/data_fusion.git

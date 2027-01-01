@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.ps1 text eol=lf
+*.cs text eol=lf
+*.dll binary
+*.png binary
+*.jpeg binary
+*.jpg binary
